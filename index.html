@@ -1,1 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yleesha Lorraine W. Salipan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#eef8f8;
+    --peach:#bce3e2;
+    --peach-deep:#8fc3c1;
+    --tan:#65a09e;
+    --brown:#326a68;
+    --cocoa:#1d3b3a;
+    --serif:'Cormorant Garamond', Garamond, 'Times New Roman', serif;
+    --script:'Great Vibes', 'Snell Roundhand', 'Segoe Script', cursive;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    font-family:var(--serif);color:var(--cocoa);
+    background:radial-gradient(circle at 15% 15%,#ddf1f0 0,transparent 45%),
+               radial-gradient(circle at 85% 90%,#bbe4e3 0,transparent 50%),var(--cream);
+  }
+  #app{position:fixed;inset:0;padding:clamp(8px,1.8vmin,20px)}
+  .frame{
+    height:100%;display:flex;flex-direction:column;min-height:0;
+    border:1px solid #fff;outline:1px solid #fff;outline-offset:4px;
+    border-radius:18px;background:rgba(246,253,253,.18);
+    padding:clamp(8px,1.8vmin,20px);gap:clamp(6px,1.4vmin,14px);
+  }
+  button{font-family:var(--serif);cursor:pointer;color:var(--cocoa)}
+  button:focus-visible,.slot:focus-visible,.value:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+  .btn{
+    border:1px solid var(--tan);background:#f8fdfd;border-radius:40px;
+    font-size:clamp(14px,2.2vmin,19px);font-weight:600;letter-spacing:.04em;
+    padding:.35em 1.2em;transition:background .25s,color .25s,transform .25s;
+  }
+  .btn:hover{background:var(--peach);transform:translateY(-1px)}
+  .btn.active{background:var(--brown);border-color:var(--brown);color:#f5fdfd}
+  .btn:disabled{opacity:.35;cursor:default;transform:none;background:#f8fdfd}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,1vmin,12px)}
+
+  /* top menu */
+  #menu{flex:none}
+  body.on-home #menu{display:none}
+
+  /* pages */
+  .page{display:none;flex:1;min-height:0;flex-direction:column;gap:clamp(6px,1.4vmin,14px);animation:fade .5s ease}
+  .page.show{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{font-family:var(--script);font-weight:400;font-size:clamp(28px,6vmin,54px);color:var(--cocoa);text-align:center;line-height:1.15;flex:none}
+
+  /* home */
+  #home{align-items:center;justify-content:center;text-align:center}
+  #heroPhoto{flex:1;min-height:0;max-height:52vh;width:min(70vw,36vh);display:flex}
+  #heroPhoto .slot{border-radius:999px 999px 18px 18px;border:6px solid #fff;box-shadow:0 12px 30px rgba(65,117,115,.25)}
+  #heroPhoto .slot img{object-fit:cover}
+  h1{font-family:var(--script);font-weight:400;font-size:clamp(30px,min(8vmin,8.5vw),70px);line-height:1.2;color:var(--cocoa)}
+  .sub{font-size:clamp(14px,2.6vmin,23px);font-style:italic;color:var(--cocoa);letter-spacing:.06em}
+  .explore{font-size:clamp(17px,3vmin,25px);background:linear-gradient(120deg,var(--tan),var(--brown));color:#fff;border:none;padding:.45em 2.4em;box-shadow:0 6px 18px rgba(65,117,115,.35);text-transform:uppercase;letter-spacing:.18em}
+  .explore:hover{background:linear-gradient(120deg,var(--brown),var(--cocoa))}
+
+  /* card grids */
+  .grid{flex:1;min-height:0;display:grid;gap:clamp(8px,1.6vmin,18px);width:100%;max-width:1200px;margin:0 auto}
+  .card{
+    min-height:0;min-width:0;display:flex;flex-direction:column;gap:4px;
+    background:#f8fdfd;border:1px solid var(--peach-deep);border-radius:14px;
+    padding:clamp(5px,1vmin,10px);text-align:center;box-shadow:0 6px 16px rgba(65,117,115,.12);
+  }
+  .card .slot{flex:1}
+  .caption{flex:none;line-height:1.15}
+  .caption small{display:block;font-size:clamp(10px,1.6vmin,13px);text-transform:uppercase;letter-spacing:.14em;color:var(--brown)}
+  .caption strong{display:block;font-size:clamp(13px,2.3vmin,20px);font-weight:700}
+  .caption span{display:block;font-size:clamp(12px,2vmin,17px);font-style:italic}
+
+  /* photo slots */
+  .slot{
+    position:relative;width:100%;min-height:0;overflow:hidden;border-radius:10px;
+    background:linear-gradient(145deg,#e0f3f2,#c2e7e6);border:1px dashed var(--tan);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .hint{font-size:clamp(12px,2.1vmin,18px);font-style:italic;color:var(--brown);padding:4px;pointer-events:none}
+  body.editing .slot{cursor:pointer}
+  body.editing .slot.filled:hover .hint,body.editing .slot.filled:focus-visible .hint{display:block}
+  .slot.filled .hint{display:none;position:relative;z-index:2;background:rgba(248,253,253,.92);border-radius:20px;padding:3px 12px}
+  body:not(.editing) .slot:not(.filled) .hint{visibility:hidden}
+
+  .pager{flex:none;display:flex;align-items:center;justify-content:center;gap:14px}
+  .pager span{font-size:clamp(13px,2vmin,17px);min-width:92px;text-align:center}
+
+  /* frame follows the shape of each photo (--r = width divided by height) */
+  .slot{container-type:size}
+  .slot.filled{background:none;border:0}
+  .slot.filled img{
+    inset:0;margin:auto;object-fit:contain;
+    width:min(100cqw, calc(100cqh * var(--r,1)));
+    height:min(100cqh, calc(100cqw / var(--r,1)));
+    border-radius:10px;
+  }
+  #heroPhoto{width:min(92%,900px)}
+  #heroPhoto .slot:not(.filled){width:min(70vw,36vh);margin:0 auto}
+  #heroPhoto .slot.filled{border:0;box-shadow:none;border-radius:0}
+  #heroPhoto .slot.filled img{
+    width:min(calc(100cqw - 12px), calc((100cqh - 12px) * var(--r,1)));
+    height:min(calc(100cqh - 12px), calc((100cqw - 12px) / var(--r,1)));
+    border-radius:18px;box-shadow:0 0 0 6px #fff,0 12px 30px rgba(65,117,115,.25);
+  }
+  #heroPhoto .slot.filled img.tall{border-radius:999px 999px 18px 18px}
+
+  /* numbered list (elementary) */
+  .grid.listmode{display:flex;align-items:center;justify-content:center}
+  .list{list-style:none;display:grid;grid-auto-flow:column;gap:clamp(5px,1.4vmin,14px);width:100%;max-width:1160px;max-height:100%}
+  .list li{
+    display:flex;align-items:center;gap:clamp(8px,1.6vmin,16px);min-height:0;min-width:0;
+    background:#f8fdfd;border:1px solid var(--peach-deep);border-radius:50px 14px 14px 50px;
+    padding:3px 12px 3px 6px;box-shadow:0 6px 16px rgba(65,117,115,.12);
+  }
+  .number{
+    flex:none;width:clamp(30px,6.5vmin,52px);aspect-ratio:1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--tan),var(--brown));color:#fff;
+    font-size:clamp(15px,3vmin,24px);font-weight:700;box-shadow:0 0 0 3px var(--peach);
+  }
+  .list .caption{flex:1;min-width:0;text-align:left}
+
+  /* highlighted grade levels */
+  #achievements .caption small{
+    display:inline-block;background:var(--brown);color:#fff;font-weight:700;
+    font-size:clamp(12px,2vmin,16px);letter-spacing:.12em;
+    padding:1px 12px;border-radius:20px;margin-bottom:2px;box-shadow:0 0 0 2px var(--peach);
+  }
+
+  @media (max-height:520px){
+    #achievements .caption small{display:inline-block;font-size:10px;padding:0 8px}
+  }
+
+  /* personal information: photo + About Me on top; details, hobbies and contact below */
+  #personal h2{width:100%;text-align:center}
+  .personal-body{flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vmin,20px)}
+  .intro{flex:0 1 auto;min-height:0;display:flex;align-items:center;gap:clamp(10px,3vmin,32px)}
+  #personalPhoto{flex:none;width:clamp(120px,27vmin,260px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+  #personalPhoto .slot{width:calc(100% - 14px);height:calc(100% - 14px);border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--peach-deep),0 10px 24px rgba(48,88,86,.25)}
+  #personalPhoto .slot.filled img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .about{flex:1;text-align:center}
+  .about p{font-size:clamp(13px,2.3vmin,20px);line-height:1.35;font-weight:500}
+  .info-cards{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.8vmin,20px)}
+  .info-card{
+    background:rgba(248,253,253,.94);border:1px solid var(--peach-deep);border-radius:20px;
+    padding:clamp(4px,1vmin,12px) clamp(8px,1.8vmin,20px);box-shadow:0 8px 22px rgba(48,88,86,.14);
+    list-style:none;min-width:0;display:flex;flex-direction:column;justify-content:center;
+  }
+  .info-card ol,.info-card ul{list-style:none}
+  .field{display:flex;align-items:center;gap:clamp(5px,1.2vmin,12px);padding:clamp(2px,.45vmin,5px) 0;line-height:1.15}
+  .field + .field{border-top:1px solid var(--peach)}
+  .num{
+    flex:none;width:clamp(18px,3vmin,25px);height:clamp(18px,3vmin,25px);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--tan),var(--brown));color:#fff;
+    font-size:clamp(10px,1.6vmin,13px);font-weight:700;box-shadow:0 0 0 2px var(--peach);
+  }
+  .text{min-width:0}
+  .label{display:block;font-size:clamp(9px,1.25vmin,11px);font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--brown)}
+  .value{display:block;font-size:clamp(12px,1.95vmin,17px);font-weight:600;overflow-wrap:anywhere;color:var(--cocoa);text-decoration:none}
+  #contact .field{padding:clamp(5px,1.3vmin,14px) 0}
+  .card-title{font-family:var(--script);font-weight:400;font-size:clamp(20px,3.2vmin,30px);color:var(--brown);text-align:center;line-height:1.1}
+  #infoTabs{display:none}
+
+  /* shorter laptop screens: tighten the lists */
+  @media (max-height:700px) and (min-width:800px) and (min-height:561px){
+    .personal-body{gap:8px}
+    #personalPhoto{width:clamp(110px,22vmin,160px)}
+    .about p{font-size:14px;line-height:1.25}
+    .field{padding:0}
+    .num{width:17px;height:17px;font-size:9px}
+    .value{font-size:12.5px}
+    #details .text{display:flex;align-items:baseline;gap:8px}
+    #details .label{flex:none;width:8.5em;font-size:8.5px;letter-spacing:.04em}
+    #contact .field{padding:4px 0}
+    #contact .label{font-size:9px}
+    .card-title{font-size:18px}
+  }
+
+  /* phones and very short screens: two buttons instead of scrolling */
+  @media (max-width:799px), (max-height:560px){
+    #infoTabs{display:flex}
+    .personal-body .info-cards{display:contents}
+    .personal-body{gap:8px}
+    .personal-body:not(.show-details) :is(#details,#hobbies){display:none}
+    .personal-body.show-details :is(.intro,#contact){display:none}
+    .personal-body.show-details .info-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #contact{width:100%;max-width:560px;margin:0 auto}
+  }
+  @media (max-width:799px) and (orientation:portrait){
+    .intro{flex-direction:column;gap:6px}
+    #personalPhoto{width:clamp(90px,17vh,170px)}
+    .about p{font-size:clamp(12px,1.9vh,17px);line-height:1.25}
+    .field{padding:2px 0}
+    .num{width:18px;height:18px;font-size:10px}
+    .value{font-size:12.5px}
+    #contact .field{padding:2px 0}
+    .card-title{font-size:19px}
+  }
+  @media (max-height:560px){
+    #personalPhoto{width:90px}
+    .about p{font-size:12px;line-height:1.2}
+    .field,#contact .field{padding:0;gap:6px}
+    .num{width:15px;height:15px;font-size:8px;box-shadow:none}
+    .value{font-size:11.5px;line-height:1.15}
+    #details .text,#contact .text{display:flex;align-items:baseline;gap:8px}
+    #details .label,#contact .label{flex:none;width:8.5em;font-size:8px;letter-spacing:.04em}
+    .card-title{font-size:15px}
+    .info-card{padding:2px 12px}
+  }
+  @media (max-height:560px) and (orientation:landscape){
+    #contact .field{display:flex}
+  }
+
+  /* award medal and accents on the right of each list item */
+  .list li{
+    position:relative;overflow:hidden;
+    background:linear-gradient(100deg,#f8fdfd 52%,#e0f3f2 82%,#bfe6e5);
+  }
+  .list li::after{   /* soft decorative rings */
+    content:'';position:absolute;right:-28px;top:50%;width:130px;height:130px;border-radius:50%;
+    transform:translateY(-50%);pointer-events:none;
+    border:1px solid rgba(98,177,174,.45);box-shadow:0 0 0 12px rgba(255,255,255,.35),0 0 0 13px rgba(98,177,174,.3);
+  }
+  .sparkle{flex:none;color:var(--tan);font-size:clamp(14px,3vmin,24px);letter-spacing:.15em;position:relative;z-index:1}
+  .medal{flex:none;position:relative;z-index:1;width:clamp(36px,7.4vmin,60px);height:clamp(42px,8.6vmin,70px)}
+  .medal::before,.medal::after{   /* ribbon tails */
+    content:'';position:absolute;bottom:0;width:30%;height:48%;background:var(--peach-deep);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+  }
+  .medal::before{left:18%;transform:rotate(16deg)}
+  .medal::after{right:18%;transform:rotate(-16deg);background:var(--tan)}
+  .medal b{
+    position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%);
+    width:clamp(34px,7vmin,56px);height:clamp(34px,7vmin,56px);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#f0fbfb,#b7e2e1);color:var(--cocoa);
+    border:2px solid var(--brown);box-shadow:inset 0 0 0 3px #f5fcfc,inset 0 0 0 4px var(--tan),0 3px 8px rgba(48,88,86,.25);
+    font-size:clamp(12px,2.4vmin,19px);
+  }
+  @media (max-width:1200px){ .sparkle{display:none} }
+  .list .caption,.list .number{position:relative;z-index:1}   /* keep words above the rings */
+  @media (max-height:520px){
+    .medal{width:32px;height:38px}
+    .medal b{width:30px;height:30px;font-size:11px}
+  }
+
+  /* moving background */
+  #app{z-index:1}
+  #dream{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+    background:linear-gradient(155deg,#cfeceb,#bae2e1 38%,#b3d1d0 62%,#aadddb)}
+  @media (prefers-reduced-motion:reduce){
+    #dream *{animation:none!important}
+  }
+
+  /* first page: words on the left, big photo on the right */
+  #home.show{flex-direction:row;align-items:stretch;justify-content:center;gap:clamp(12px,4vw,64px);width:100%;max-width:1300px;margin:0 auto}
+  .home-text{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vmin,26px);text-align:center}
+  #home h1{font-size:clamp(30px,min(10vmin,5.6vw),84px)}
+  .motto{font-style:italic;font-weight:600;font-size:clamp(17px,3.4vmin,30px);color:var(--cocoa);letter-spacing:.05em}
+  #home #heroPhoto{flex:1 1 0;min-width:0;width:auto;max-height:none;align-self:stretch;padding:6px}
+  #home #heroPhoto .slot{height:100%}
+  #home #heroPhoto .slot:not(.filled){width:min(100%,64vh);margin:0 auto}
+  @media (orientation:portrait){
+    #home.show{flex-direction:column;gap:10px}
+    #home #heroPhoto{order:-1;flex:1 1 0;min-height:120px}
+    .home-text{flex:0 0 auto;gap:8px}
+    #home h1{font-size:clamp(28px,8vw,64px)}
+  }
+  @media (max-height:520px){
+    .home-text{gap:5px}
+    #home h1{font-size:27px}
+    .motto{font-size:15px}
+  }
+
+  /* ethereal glow, light veils and floating orbs */
+  .veil{position:absolute;width:75vmax;height:55vmax;border-radius:50%;filter:blur(50px);animation:float 18s ease-in-out infinite alternate}
+  .veil.v1{background:#eefbfb;opacity:.85;left:-20vmax;top:-18vmax}
+  .veil.v2{background:#c0e6e5;opacity:.7;right:-25vmax;top:-5vmax;animation-duration:23s;animation-delay:-8s}
+  .veil.v3{background:#bcd4d3;opacity:.6;left:5vw;bottom:-30vmax;animation-duration:27s;animation-delay:-15s}
+  .veil.v4{background:#cbeae9;opacity:.75;right:-10vmax;bottom:-25vmax;animation-duration:21s;animation-delay:-4s}
+  @keyframes float{from{transform:translate(-6vw,-5vh) rotate(-12deg) scale(.9)}to{transform:translate(12vw,10vh) rotate(18deg) scale(1.2)}}
+  .rays{position:absolute;inset:-30% -10%;opacity:.6;animation:shimmer 11s ease-in-out infinite alternate;
+    background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.55) 27%,transparent 36%,transparent 47%,rgba(255,255,255,.38) 55%,transparent 64%,transparent 74%,rgba(255,255,255,.45) 80%,transparent 88%);filter:blur(18px)}
+  @keyframes shimmer{from{transform:translateX(-6%);opacity:.3}to{transform:translateX(8%);opacity:.75}}
+  .orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(239,251,251,.4) 35%,transparent 70%);animation:glow ease-in-out infinite alternate}
+  @keyframes glow{from{opacity:.15;transform:translateY(20px) scale(.7)}to{opacity:.9;transform:translateY(-30px) scale(1.15)}}
+
+  @media (prefers-reduced-motion:reduce){ #dream *{animation:none!important} }
+
+  /* first page: bigger bio under the buttons (other pages keep it at the bottom) */
+  body.on-home .foot .bio{display:none}
+  #home .home-bio{display:block;white-space:normal;margin-top:clamp(2px,1.6vmin,16px)}
+  #home .home-bio strong{font-size:clamp(24px,4.4vmin,40px)}
+  #home .home-bio span{font-size:clamp(14px,2.4vmin,21px)}
+  @media (orientation:portrait){
+    #home .home-bio{margin-top:0}
+    #home .home-bio strong{font-size:22px}
+    #home .home-bio span{font-size:14px}
+  }
+  @media (max-height:520px){
+    #home .home-bio{display:flex;justify-content:center;white-space:nowrap;margin-top:0}
+    #home .home-bio strong{font-size:18px}
+    #home .home-bio span{font-size:13px}
+  }
+
+  /* smooth transitions */
+  .page.show{animation:pageIn .7s cubic-bezier(.22,.61,.36,1) both}
+  .page.show.leaving{animation:pageOut .28s ease-in both;pointer-events:none}
+  @keyframes pageIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+  @keyframes pageOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-10px) scale(.99)}}
+  .card,.list li,.info-card{animation:rise-in .65s cubic-bezier(.22,.61,.36,1) backwards}
+  :is(.card,.list li):nth-child(2),#hobbies{animation-delay:.07s}
+  :is(.card,.list li):nth-child(3){animation-delay:.14s}
+  :is(.card,.list li):nth-child(4){animation-delay:.21s}
+  :is(.card,.list li):nth-child(5){animation-delay:.28s}
+  :is(.card,.list li):nth-child(6){animation-delay:.35s}
+  @keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  #menu,.foot .bio,#achTitle{animation:soft .6s ease both}
+  @keyframes soft{from{opacity:0}to{opacity:1}}
+  .btn{transition:background-color .35s,color .35s,border-color .35s,transform .35s,box-shadow .35s}
+  .slot img{animation:soft .6s ease both}
+  @media (prefers-reduced-motion:reduce){ #app *{animation:none!important;transition:none!important} }
+
+  /* bio and quote */
+  .foot{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px}
+  .bio{grid-column:2;text-align:center;line-height:1.15}
+  .bio strong{display:block;font-family:var(--script);font-weight:400;font-size:clamp(17px,2.8vmin,24px);color:var(--cocoa)}
+  .bio span{display:block;font-style:italic;font-size:clamp(11px,1.7vmin,14px)}
+  .foot .tools{grid-column:3}
+  @media (max-width:799px){
+    .foot{display:flex;flex-direction:column;align-items:center;gap:4px}
+    .bio strong{font-size:16px}
+    .bio span{font-size:11px}
+  }
+  @media (max-height:520px){
+    .bio{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+    .bio strong{font-size:15px}
+    .bio span{font-size:11px}
+  }
+
+  /* bottom tools */
+  .tools{flex:none;display:flex;justify-content:flex-end;gap:8px}
+  .tools .btn{font-size:clamp(11px,1.7vmin,14px)}
+
+  @media (max-width:600px){
+    #app{padding:8px}
+    .btn{padding:.3em .75em}
+  }
+  @media (max-height:520px){
+    .frame{gap:4px;padding:6px}
+    .page{gap:4px}
+    h2{font-size:24px}
+    h1{font-size:28px}
+    .btn{font-size:13px;padding:.15em .8em}
+    .field{padding:3px 8px}
+    .caption small{display:none}
+    .list .caption small{display:block;font-size:9px}
+    .caption strong,.caption span{font-size:12px}
+  }
+
+  /* bigger words and buttons on the first page */
+  .home-text{gap:clamp(6px,1.7vmin,22px)}
+  #home h1{font-size:clamp(36px,min(12vmin,6.2vw),104px);line-height:1.15}
+  #home .sub{font-size:clamp(17px,min(3.4vmin,2.2vw),32px)}
+  #home .motto{font-size:clamp(21px,4.6vmin,42px)}
+  #home .explore{font-size:clamp(20px,3.6vmin,32px)}
+  #home .row .btn{font-size:clamp(16px,min(2.8vmin,1.8vw),25px)}
+  #home .home-bio strong{font-size:clamp(30px,5.6vmin,54px)}
+  #home .home-bio span{font-size:clamp(17px,3vmin,28px)}
+  @media (orientation:portrait){
+    .home-text{gap:7px}
+    #home h1{font-size:clamp(32px,min(9.5vw,6vh),76px)}
+    #home .sub{font-size:clamp(14px,min(4.1vw,2.5vh),28px)}
+    #home .motto{font-size:clamp(19px,min(5.5vw,3.2vh),34px)}
+    #home .explore{font-size:clamp(18px,min(5.2vw,3vh),30px)}
+    #home .row .btn{font-size:clamp(14px,min(4vw,2.3vh),22px)}
+    #home .home-bio strong{font-size:clamp(25px,min(7.5vw,4.2vh),44px)}
+    #home .home-bio span{font-size:clamp(14px,min(4.2vw,2.4vh),24px)}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .home-text{gap:4px}
+    #home h1{font-size:33px}
+    #home .sub{font-size:15px}
+    #home .motto{font-size:19px}
+    #home .explore{font-size:17px}
+    #home .row .btn{font-size:14px}
+    #home .home-bio strong{font-size:22px}
+    #home .home-bio span{font-size:15px}
+  }
+
+  /* dark mode button, bottom left */
+  #themeBtn{grid-column:1;grid-row:1;justify-self:start;font-size:clamp(11px,1.7vmin,14px)}
+  .bio{grid-row:1}
+  .foot .tools{grid-row:1}
+  @media (max-width:799px){ #themeBtn{align-self:center} .foot .tools{order:2} #themeBtn{order:3} }
+  @media (max-width:799px) and (orientation:portrait){
+    .foot{flex-direction:row;flex-wrap:wrap;justify-content:center}
+    .foot .bio{width:100%}
+    #themeBtn{order:2}
+  }
+
+  /* ---------- DARK MODE ---------- */
+  body,#dream,.frame,.btn,.card,.list li,.info-card{transition:background-color .5s,color .5s,border-color .5s}
+  body.dark{--cocoa:#dff3f2;--brown:#98d3d1;color:var(--cocoa);background:#172323}
+  body.dark #dream{background:linear-gradient(155deg,#1d2b2b,#253a39 38%,#223131 62%,#203a39)}
+  body.dark .veil{opacity:.16}
+  body.dark .rays{display:none}
+  body.dark .orb{filter:opacity(.5)}
+  body.dark .frame{background:rgba(12,20,19,.18);border-color:rgba(219,241,240,.35);outline-color:rgba(219,241,240,.18)}
+  body.dark .btn{background:#283d3c;border-color:#548382}
+  body.dark .btn:hover{background:#385655}
+  body.dark .btn:disabled{background:#283d3c}
+  body.dark .btn.active{background:#98d3d1;border-color:#98d3d1;color:#1d3231}
+  body.dark .explore{background:linear-gradient(120deg,#56a09d,#3b6968);color:#fff}
+  body.dark .explore:hover{background:linear-gradient(120deg,#60b0ae,#477776)}
+  body.dark .card,body.dark .info-card{background:rgba(35,54,53,.94);border-color:#446b6a}
+  body.dark .list li{background:linear-gradient(100deg,#253635 52%,#2f4a49 82%,#345958);border-color:#446b6a}
+  body.dark .field + .field{border-top-color:#3c5c5b}
+  body.dark .slot{background:linear-gradient(145deg,#2f4a49,#263a39)}
+  body.dark .slot.filled{background:none}
+  body.dark .slot.filled .hint{background:rgba(25,39,39,.9)}
+  body.dark .num,body.dark .number{background:linear-gradient(135deg,#56a6a3,#396b6a)}
+  body.dark #achievements .caption small{color:#1d3231}
+  body.dark .medal b{color:#244847}
+  body.dark .list li::after{border-color:rgba(167,220,218,.2);box-shadow:0 0 0 12px rgba(167,220,218,.06),0 0 0 13px rgba(167,220,218,.16)}
+
+  /* personal information: larger photo and text */
+  #personal{gap:clamp(4px,1vmin,10px)}
+  .personal-body{max-width:1280px;gap:clamp(8px,1.8vmin,18px)}
+  .intro{gap:clamp(12px,3.4vmin,40px)}
+  #personalPhoto{width:clamp(150px,34vmin,360px)}
+  .about p{text-align:justify;text-align-last:left;hyphens:auto;font-size:clamp(15px,2.7vmin,25px);line-height:1.4}
+  .about{padding:clamp(8px,2vmin,22px) clamp(14px,3vmin,32px)}
+  .info-cards{grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr) minmax(0,1.15fr)}
+  .card-title{font-size:clamp(22px,3.7vmin,36px);line-height:1}
+  .info-card .field{padding:clamp(2px,.45vmin,5px) 0}
+  .num{width:clamp(20px,3.3vmin,30px);height:clamp(20px,3.3vmin,30px);font-size:clamp(11px,1.8vmin,15px)}
+  .label{font-size:clamp(10px,1.5vmin,13px)}
+  .value{font-size:clamp(14px,2.4vmin,22px)}
+  #details .text{display:flex;align-items:baseline;gap:8px}
+  #details .label{flex:none;width:8.8em;letter-spacing:.05em}
+  #contact .field{padding:clamp(4px,1.2vmin,14px) 0}
+  @media (max-width:1100px){ .value{font-size:clamp(13px,1.6vw,20px)} #details .label{font-size:9px} }
+  @media (max-height:700px) and (min-width:800px) and (min-height:561px){
+    #personalPhoto{width:clamp(150px,29vmin,200px)}
+    .about p{font-size:16px;line-height:1.3}
+    .info-card .field{padding:0}
+    .num{width:19px;height:19px;font-size:10px}
+    .value{font-size:14.5px}
+    .label,#details .label{font-size:9.5px}
+    #contact .field{padding:4px 0}
+    .card-title{font-size:21px}
+  }
+  @media (max-width:799px) and (orientation:portrait){
+    #personal{gap:4px}
+    .intro{gap:8px}
+    #personalPhoto{width:clamp(95px,min(20vh,48vw),240px)}
+    .about{padding:6px 12px}
+    .about p{font-size:clamp(12.5px,min(3.6vw,2.05vh),19px);line-height:1.25}
+    .info-card .field,#contact .field{padding:2px 0}
+    .num{width:19px;height:19px;font-size:10px}
+    .value{font-size:clamp(13px,min(3.6vw,2vh),18px)}
+    .label,#details .label{font-size:9px}
+    #details .text{display:block}
+    #details .label{width:auto}
+    .card-title{font-size:20px}
+  }
+  @media (max-height:560px){
+    #personalPhoto{width:120px}
+    .about p{font-size:13px;line-height:1.22}
+    .about{padding:3px 14px}
+    .info-card .field,#contact .field{padding:0}
+    .num{width:15px;height:15px;font-size:8px}
+    .value{font-size:12px}
+    .label,#details .label{font-size:8px}
+    .card-title{font-size:16px}
+  }
+
+  /* ---------- deep teal: between green and blue ---------- */
+  :root{--cream:#daf0ef;--peach:#a5d2d1;--peach-deep:#73b2af;--tan:#468482;--brown:#245453;--cocoa:#122e2d}
+  body{background:#1c4140}
+  #dream{background:linear-gradient(155deg,#2d5e5d,#1f4947 38%,#143635 68%,#255352)}
+  .veil{opacity:.45}
+  .veil.v1{background:#387e7c}.veil.v2{background:#2e6f6d}.veil.v3{background:#092423}.veil.v4{background:#3e8684}
+  .rays{opacity:.2}
+  @keyframes shimmer{from{transform:translateX(-6%);opacity:.08}to{transform:translateX(8%);opacity:.3}}
+  .orb{filter:opacity(.65)}
+  .halo{position:absolute;border-radius:50%;animation:wander ease-in-out infinite alternate;
+    background:radial-gradient(circle at 35% 30%,rgba(235,255,254,.34),rgba(159,222,220,.14) 55%,rgba(159,222,220,.05) 70%,transparent 72%)}
+  .halo.ring{background:none;border:1.5px solid rgba(205,245,244,.35);box-shadow:0 0 24px rgba(180,238,236,.22),inset 0 0 24px rgba(180,238,236,.16)}
+  @keyframes wander{from{transform:translate(0,0) scale(.85)}to{transform:translate(var(--x),var(--y)) scale(1.15)}}
+  .frame{background:rgba(235,255,254,.05);border-color:rgba(220,248,247,.55);outline-color:rgba(220,248,247,.3)}
+  /* cream words directly on the green */
+  h1,h2,#home .sub,#home .motto,.bio strong,.bio span,.pager span{color:#eefcfc;text-shadow:0 2px 10px rgba(6,29,28,.35)}
+  .btn.active{background:#122e2d;border-color:#bce9e7;color:#eefcfc}
+  .explore,.explore:hover{background:linear-gradient(120deg,#d6f4f3,#8accca);color:#122e2d}
+  .explore:hover{filter:brightness(1.07)}
+
+  /* dark mode: deepest teal */
+  body.dark{--cocoa:#d8f1f0;--brown:#90cfcd;background:#071212}
+  body.dark #dream{background:linear-gradient(155deg,#0d201f,#091717 40%,#060f0f 68%,#112625)}
+  body.dark .veil{opacity:.13}
+  body.dark .halo{opacity:.55}
+  body.dark .btn.active{background:#90cfcd;border-color:#90cfcd;color:#0d201f}
+  body.dark .explore{background:linear-gradient(120deg,#4c9693,#225f5d);color:#fff}
+  body.dark .card,body.dark .info-card{background:rgba(16,40,39,.94);border-color:#2f6765}
+  body.dark .btn:not(.active):not(.explore){background:#142f2f;border-color:#387977}
+
+  /* ---------- color theme buttons ---------- */
+  .look{grid-column:1;grid-row:1;justify-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+  .look{position:relative;z-index:20}
+  #colorBtn{display:flex;align-items:center;gap:7px;font-size:clamp(11px,1.7vmin,14px)}
+  .dot{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  #swatches{
+    position:absolute;bottom:calc(100% + 10px);left:0;display:grid;grid-template-columns:repeat(2,max-content);gap:4px;
+    padding:10px;border-radius:18px;background:#fafdfd;border:1px solid var(--tan);box-shadow:0 10px 28px rgba(0,0,0,.28);
+    animation:soft .3s ease both;
+  }
+  #swatches[hidden]{display:none}
+  .swatch{
+    display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid transparent;border-radius:30px;
+    background:none;color:var(--cocoa);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;
+  }
+  .swatch .dot{width:20px;height:20px}
+  .swatch:hover{background:var(--peach)}
+  .swatch.active{border-color:var(--brown);background:var(--peach)}
+  body.dark #swatches{background:#12302f;border-color:#347d79}
+  body.dark .swatch:hover,body.dark .swatch.active{background:#365856}
+  @media (max-width:799px){ .look{justify-content:center} }
+  @media (max-width:799px) and (orientation:portrait){ .look{order:2} }
+  @media (max-width:799px){ #swatches{left:50%;margin-left:-145px;width:290px;grid-template-columns:repeat(2,1fr)} }
+  @media (max-height:520px){ #swatches{grid-template-columns:repeat(4,max-content);width:max-content;left:0;margin-left:0;padding:6px} .swatch{padding:3px 8px 3px 5px;font-size:12px} }
+
+  /* ---------- soft (pastel) themes in light mode ---------- */
+  body.soft:not(.dark){background:#eef9f9}
+  body.soft:not(.dark) #dream{background:linear-gradient(155deg,#e4f5f5,#cbe8e8 38%,#b6dede 68%,#d8efef)}
+  body.soft:not(.dark) .veil{opacity:.7}
+  body.soft:not(.dark) .veil.v1{background:#ffffff}
+  body.soft:not(.dark) .veil.v2{background:#bfe3e3}
+  body.soft:not(.dark) .veil.v3{background:#a5d3d3}
+  body.soft:not(.dark) .veil.v4{background:#e0f3f3}
+  body.soft:not(.dark) .halo{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,.3) 55%,rgba(255,255,255,.1) 70%,transparent 72%)}
+  body.soft:not(.dark) .halo.ring{background:none;border-color:rgba(255,255,255,.85)}
+  body.soft:not(.dark) .frame{border-color:#ffffff;outline-color:rgba(255,255,255,.7)}
+  body.soft:not(.dark) :is(h1,h2,#home .sub,#home .motto,.bio strong,.bio span,.pager span){color:var(--cocoa);text-shadow:0 1px 8px rgba(255,255,255,.7)}
+  body.soft:not(.dark) .btn.active{background:#2f6a6a;border-color:#2f6a6a;color:#ffffff}
+  body.soft:not(.dark) .explore{background:linear-gradient(120deg,#488a8a,#2f6a6a);color:#ffffff}
+</style>
+</head>
+<body class="on-home editing">
+
+<div id="dream" aria-hidden="true"></div>
+
+<div id="app">
+  <div class="frame">
+
+    <nav id="menu" class="row" aria-label="Main menu">
+      <button class="btn" data-go="home">Home</button>
+      <button class="btn" data-go="personal">Personal Information</button>
+      <button class="btn" data-go="achievements">Achievements</button>
+      <button class="btn" data-go="family">Family &amp; Friends</button>
+    </nav>
+
+    <!-- PAGE 1: HOME -->
+    <section class="page show" id="home">
+      <div class="home-text">
+        <div>
+          <h1>Yleesha Lorraine W. Salipan</h1>
+          <p class="sub">BSIT Student Major in Network and Security</p>
+        </div>
+        <p class="motto">“You Only Live Once”</p>
+        <button class="btn explore" data-go="personal">Explore Me</button>
+        <div class="row">
+          <button class="btn" data-go="personal">Personal Information</button>
+          <button class="btn" data-go="achievements">Achievements</button>
+          <button class="btn" data-go="family">Family &amp; Friends</button>
+        </div>
+        <p class="bio home-bio"><strong>Godfidence</strong><span>“With God, you can do all things”</span></p>
+      </div>
+      <div id="heroPhoto"></div>
+    </section>
+
+    <!-- PAGE 2: PERSONAL INFORMATION -->
+    <section class="page" id="personal">
+      <h2>Personal Information</h2>
+      <div class="row" id="infoTabs">
+        <button class="btn active" data-view="about">About &amp; Contact</button>
+        <button class="btn" data-view="details">Details &amp; Hobbies</button>
+      </div>
+      <div class="personal-body">
+        <div class="intro">
+          <div id="personalPhoto"></div>
+          <div class="info-card about">
+            <h3 class="card-title">About Me</h3>
+            <p>Hello! I’m Yleesha Lorraine W. Salipan, a BSIT student majoring in Network and Security. I am passionate about learning, exploring new ideas, and continuously improving myself. I value creativity, personal growth, and meaningful connections. This portfolio showcases my achievements, experiences, and journey as I work toward becoming the best version of myself.</p>
+          </div>
+        </div>
+        <div class="info-cards">
+        <ul class="info-card" id="details">
+          <li class="field"><span class="num">1</span><span class="text"><span class="label">Full Name</span><span class="value">Yleesha Lorraine W. Salipan</span></span></li>
+          <li class="field"><span class="num">2</span><span class="text"><span class="label">Age</span><span class="value">18 years old</span></span></li>
+          <li class="field"><span class="num">3</span><span class="text"><span class="label">Date of Birth</span><span class="value">September 15, 2008</span></span></li>
+          <li class="field"><span class="num">4</span><span class="text"><span class="label">Height</span><span class="value">160 cm</span></span></li>
+          <li class="field"><span class="num">5</span><span class="text"><span class="label">Weight</span><span class="value">50 kg</span></span></li>
+          <li class="field"><span class="num">6</span><span class="text"><span class="label">Address</span><span class="value">Baguio City</span></span></li>
+          <li class="field"><span class="num">7</span><span class="text"><span class="label">Civil Status</span><span class="value">Single</span></span></li>
+        </ul>
+        <div class="info-card" id="hobbies">
+          <h3 class="card-title">My Hobbies</h3>
+          <ol>
+          <li class="field"><span class="num">1</span><span class="value">Singing</span></li>
+          <li class="field"><span class="num">2</span><span class="value">Playing Instruments</span></li>
+          <li class="field"><span class="num">3</span><span class="value">Composing Songs</span></li>
+          <li class="field"><span class="num">4</span><span class="value">Covering Songs</span></li>
+          <li class="field"><span class="num">5</span><span class="value">Learning New Instruments</span></li>
+          <li class="field"><span class="num">6</span><span class="value">Watching</span></li>
+          <li class="field"><span class="num">7</span><span class="value">Reading</span></li>
+          </ol>
+        </div>
+        <div class="info-card" id="contact">
+          <h3 class="card-title">Contact Me</h3>
+          <ul>
+            <li class="field"><span class="num">✆</span><span class="text"><span class="label">Phone Number</span><a class="value" href="tel:+639154306983">+63 9154306983</a></span></li>
+            <li class="field"><span class="num">✉</span><span class="text"><span class="label">Email</span><a class="value" href="mailto:ylishalorraine15@gmail.com">ylishalorraine15@<wbr>gmail.com</a></span></li>
+            <li class="field"><span class="num">f</span><span class="text"><span class="label">Facebook</span><span class="value">Yleesha Lorraine Salipan</span></span></li>
+          </ul>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: ACHIEVEMENTS -->
+    <section class="page" id="achievements">
+      <h2 id="achTitle">My Schools</h2>
+      <div class="row" id="tabs"></div>
+      <div class="row" id="levels"></div>
+      <div class="grid" id="achGrid"></div>
+      <div class="pager" id="achPager"></div>
+    </section>
+
+    <!-- PAGE 4: FAMILY AND FRIENDS -->
+    <section class="page" id="family">
+      <h2>Family &amp; Friends</h2>
+      <div class="row" id="famTabs"></div>
+      <div class="grid" id="famGrid"></div>
+      <div class="pager" id="famPager"></div>
+    </section>
+
+    <footer class="foot">
+      <div class="look">
+        <button class="btn" id="themeBtn" aria-pressed="false">☾ Dark Mode</button>
+        <button class="btn" id="colorBtn" type="button" aria-expanded="false" aria-controls="swatches"><span class="dot" id="colorDot"></span>Colors ▴</button>
+        <div id="swatches" role="group" aria-label="Color theme" hidden></div>
+      </div>
+      <p class="bio"><strong>Godfidence</strong><span>“With God, you can do all things”</span></p>
+    <div class="tools">
+      <button class="btn" id="modeBtn">Preview</button>
+      <button class="btn" id="saveBtn">Save My Website</button>
+    </div>
+    </footer>
+  </div>
+</div>
+
+<input type="file" id="picker" accept="image/*" hidden>
+
+<script type="application/json" id="saved-data">{}</script>
+<script>
+// Keep a clean copy of the page for the "Save My Website" button
+const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* ---------- YOUR PHOTOS ----------
+   Put your pictures in a folder named "photos" beside this HTML file,
+   then type each file name between the quotes. Example:
+   'hero': 'photos/me.jpg',
+   Leave '' to keep using the "Insert photo" box.                    */
+const MY_PHOTOS = {
+  'hero':           'lor.jpeg',  // My photo (first page)
+  'personal':       'yli1.jpeg',  // My photo (personal information)
+  'school-elem':    'elementary.jpeg',  // Tadian Central School
+  'school-sec':     'high.jpeg',  // Holy Rosary High School
+  'school-shs':     'cur.jpeg',  // Senior High School
+  'school-college': 'cur.jpeg',  // College
+  'h7':             'grade7.jpeg',  // Honors, Grade 7
+  'h8':             'grade8.jpeg',  // Honors, Grade 8
+  'h9':             'grade9.jpeg',  // Honors, Grade 9
+  'h10':            'grade10.jpeg',  // Honors, Grade 10
+  'h12':            'lorraine.jpeg',  // Honors, Grade 12
+  'a8':             'c1.jpeg',  // Grade 8 Copyreading
+  'a9':             'c2.jpeg',  // Grade 9 Copyreading
+  'a10':            'c3.jpeg',  // Grade 10 Copyreading
+  's8':             'lit1.jpeg',  // Grade 8 LITMUS Singing
+  's9':             'lit2.jpeg',  // Grade 9 LITMUS Singing
+  's10':            'lit3.jpeg',  // Grade 10 LITMUS Singing
+  's10m':           'crown.jpeg',  // Grade 10 Miss Intramurals
+  's12':            'pista.jpeg',  // Grade 12 Pista ng Sining
+  'f-mom':          'mama2.jpeg',  // Mother
+  'f-dad':          'dadi2.jpeg',  // Father
+  'f-sib':          'sibs.jpeg',  // Siblings
+  'f-all':          'fam.jpeg',  // Whole family
+  'f-friends':      'f1.jpeg',  // Friends 1
+  'f-friends2':     'f2.jpeg',  // Friends 2
+  'f-friends3':     'f3.jpeg',  // Friends 3
+  'f-friends4':     'f4.jpeg',  // Friends 4
+};
+
+/* ---------- YOUR CONTENT (edit the words here anytime) ---------- */
+// Each item: [photo id, small label, main text, extra text]
+const ACHIEVEMENTS = {
+  schools:{ title:'My Schools', tab:'Schools', levels:{
+    'All':[
+      ['school-elem','Elementary','Tadian Central School'],
+      ['school-sec','Secondary','Holy Rosary High School'],
+      ['school-shs','Senior High School','University of the Cordilleras'],
+      ['school-college','College (Current)','University of the Cordilleras']
+    ]
+  }},
+  honors:{ title:'Academic Honors', tab:'Honors', levels:{
+    'Elementary':[
+      ['h1','Grade 1','First Honors'],['h2','Grade 2','First Honors'],['h3','Grade 3','First Honors'],
+      ['h4','Grade 4','First Honors'],['h5','Grade 5','Second Honors'],['h6','Grade 6','Second Honors']
+    ],
+    'Secondary':[
+      ['h7','Grade 7','2nd Honorable Mention'],['h8','Grade 8','2nd Honorable Mention'],
+      ['h9','Grade 9','3rd Honorable Mention'],['h10','Grade 10','1st Honorable Mention']
+    ],
+    'Senior High':[
+      ['h12','Grade 12','With Honors']
+    ]
+  }},
+  academics:{ title:'Extracurricular: Academics', tab:'Academics', levels:{
+    'Elementary':[
+      ['a1','Grade 3','Radio Broadcasting','Division Level · Third Place'],
+      ['a2','Grade 3','MTAP','Division Level'],
+      ['a3','Grade 4','Copyreading & Headline Writing','Division Level · 6th Place'],
+      ['a4','Grade 4','MTAP','Division Level · 2nd Place'],
+      ['a5','Grade 5','Copyreading & Headline Writing','Division Level · 5th Place · RSPC Qualified'],
+      ['a6','Grade 6','Copyreading & Headline Writing','Division Level · 6th Place']
+    ],
+    'Secondary':[
+      ['a8','Grade 8','Copyreading & Headline Writing','District Level · 1st Place'],
+      ['a9','Grade 9','Copyreading & Headline Writing','District Level · 1st Place'],
+      ['a10','Grade 10','Copyreading & Headline Writing','District Level · 1st Place']
+    ]
+  }},
+  talents:{ title:'Sports, Pageantry & Music', tab:'Sports, Pageantry & Music', levels:{
+    'Elementary':[
+      ['s3','Grade 3','Badminton & Volleyball','Division Level'],
+      ['s4','Grade 4','Badminton & Volleyball','Division Level'],
+      ['s5','Grade 5','Badminton','Division Level'],
+      ['s6','Grade 6','Badminton','Division Level']
+    ],
+    'Secondary':[
+      ['s8','Grade 8','LITMUS Singing Category','3rd Place'],
+      ['s9','Grade 9','LITMUS Singing Category','3rd Place'],
+      ['s10','Grade 10','LITMUS Singing Category','1st Place'],
+      ['s10m','Grade 10','Miss Intramurals 2024','Crowned']
+    ],
+    'Senior High':[
+      ['s12','Grade 12','Pista ng Sining Solo Singing','Champion']
+    ]
+  }}
+};
+
+const FAMILY = [
+  ['f-mom','My Mother','Gina W. Salipan'],
+  ['f-dad','My Father','Agosto M. Salipan'],
+  ['f-sib','My Siblings','Kiana W. Salipan & Nicole W. Salipan'],
+  ['f-all','My Whole Family','Together'],
+  ['f-friends','My Friends','Favorite People'],
+  ['f-friends2','My Friends','Favorite People'],
+  ['f-friends3','My Friends','Favorite People'],
+  ['f-friends4','My Friends','Favorite People']
+];
+
+/* ---------- SAVING ---------- */
+let baked = {};
+try { baked = JSON.parse(document.getElementById('saved-data').textContent) || {}; } catch(e){}
+const data = { stamp: baked.stamp || 'original', photos: {...baked.photos}, fields: {...baked.fields} };
+
+let db = null;
+function openStore(){
+  return new Promise(done=>{
+    try{
+      const req = indexedDB.open('yleesha-site',1);
+      req.onupgradeneeded = ()=>req.result.createObjectStore('kv');
+      req.onsuccess = ()=>{ db = req.result; done(); };
+      req.onerror = ()=>done();
+    }catch(e){ done(); }
+  });
+}
+function remember(){
+  if(!db) return;
+  try{ db.transaction('kv','readwrite').objectStore('kv').put(data,data.stamp); }catch(e){}
+}
+function recall(){
+  return new Promise(done=>{
+    if(!db) return done();
+    try{
+      const req = db.transaction('kv').objectStore('kv').get(data.stamp);
+      req.onsuccess = ()=>{
+        if(req.result){ Object.assign(data.photos,req.result.photos); Object.assign(data.fields,req.result.fields); }
+        done();
+      };
+      req.onerror = ()=>done();
+    }catch(e){ done(); }
+  });
+}
+
+/* ---------- PHOTO SLOTS ---------- */
+const picker = document.getElementById('picker');
+let activeId = null, activeSlot = null;
+
+function makeSlot(id,label){
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.tabIndex = 0;
+  slot.setAttribute('role','button');
+  slot.setAttribute('aria-label','Insert photo: '+label);
+  fillSlot(slot,id,label);
+  const choose = ()=>{
+    if(MY_PHOTOS[id] || !document.body.classList.contains('editing')) return;
+    activeId = id; activeSlot = slot; activeSlot.dataset.label = label;
+    picker.value = ''; picker.click();
+  };
+  slot.onclick = choose;
+  slot.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(); } };
+  return slot;
+}
+function fillSlot(slot,id,label){
+  slot.innerHTML = '';
+  const src = MY_PHOTOS[id] || data.photos[id];   // photos typed in the code come first
+  if(src){
+    const img = document.createElement('img'); img.alt = label; slot.appendChild(img);
+    img.onload = ()=>{
+      const ratio = img.naturalWidth / img.naturalHeight;
+      img.style.setProperty('--r', ratio);
+      img.classList.toggle('tall', ratio < 0.85);   // arch shape for portrait photos
+    };
+    img.src = src;
+    img.onerror = ()=>{ img.remove(); slot.classList.remove('filled'); hint.textContent = 'Photo not found: '+src; hint.hidden = false; hint.style.visibility = 'visible'; };
+  }
+  slot.classList.toggle('filled',!!src);
+  const hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.textContent = src ? 'Change photo' : '＋ Insert photo';
+  if(MY_PHOTOS[id]) hint.hidden = true;
+  slot.appendChild(hint);
+}
+picker.onchange = ()=>{
+  const file = picker.files[0];
+  if(!file) return;
+  const id = activeId, slot = activeSlot;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = ()=>{
+    // shrink big photos so the website stays fast
+    const scale = Math.min(1, 1100/Math.max(img.width,img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+    const g = c.getContext('2d');
+    g.fillStyle = '#eef8f8'; g.fillRect(0,0,c.width,c.height);
+    g.drawImage(img,0,0,c.width,c.height);
+    data.photos[id] = c.toDataURL('image/jpeg',0.84);
+    URL.revokeObjectURL(url);
+    fillSlot(slot,id,slot.dataset.label);
+    remember();
+  };
+  img.onerror = ()=>{ URL.revokeObjectURL(url); alert('That photo could not be opened. Please use a JPG or PNG file.'); };
+  img.src = url;
+};
+
+/* ---------- GRIDS WITH PAGE BUTTONS (no scrolling) ---------- */
+// Picks how many cards fit on one screen
+function layout(count){
+  const w = innerWidth, h = innerHeight;
+  let maxCols = w>=900 ? 3 : w>=560 ? (h<520?3:2) : (h>=640?2:1);
+  let maxRows = h>=600 ? (w<560?2:2) : 1;
+  if(w<560 && h<640) maxRows = 2;
+  const per = maxCols*maxRows;
+  const shown = Math.min(count,per);
+  let cols = Math.min(maxCols,shown);
+  if(shown===4) cols = (w>=900 && maxRows>1) ? 2 : maxCols>=2 ? 2 : 1;
+  if(w>=900 && shown===4 && h<760) cols = 4;
+  return {per, cols, rows: Math.ceil(shown/cols)};
+}
+function drawGrid(grid,pager,items,pageNo,setPage){
+  const {per,cols,rows} = layout(items.length);
+  const total = Math.ceil(items.length/per);
+  pageNo = Math.min(pageNo,total-1);
+  grid.innerHTML = ''; grid.classList.remove('listmode');
+  grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  grid.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  grid.style.maxWidth = cols===1 ? '520px' : cols===2 ? '860px' : '1200px';
+  items.slice(pageNo*per,(pageNo+1)*per).forEach(([id,small,main,extra])=>{
+    const card = document.createElement('article'); card.className = 'card';
+    if(id) card.appendChild(makeSlot(id,small+' '+main));
+    else card.style.justifyContent = 'center';
+    card.appendChild(makeCaption(small,main,extra)); grid.appendChild(card);
+  });
+  pager.innerHTML = '';
+  pager.style.display = total>1 ? 'flex' : 'none';
+  if(total>1){
+    const prev = button('‹ Back',()=>setPage(pageNo-1)); prev.disabled = pageNo===0;
+    const num = document.createElement('span'); num.textContent = `Page ${pageNo+1} of ${total}`;
+    const next = button('Next ›',()=>setPage(pageNo+1)); next.disabled = pageNo===total-1;
+    pager.append(prev,num,next);
+  }
+  return pageNo;
+}
+function drawList(grid,pager,items){
+  const wide = innerWidth>=900 || (innerWidth>=600 && innerHeight<600);
+  const cols = wide && items.length>3 ? 2 : 1;
+  const rows = Math.ceil(items.length/cols);
+  grid.innerHTML = ''; grid.removeAttribute('style'); grid.classList.add('listmode');
+  pager.style.display = 'none';
+  const list = document.createElement('ol'); list.className = 'list';
+  list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  list.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  list.style.height = `min(100%, ${rows*108}px)`;
+  if(cols===1) list.style.maxWidth = '600px';
+  items.forEach(([id,small,main,extra],i)=>{
+    const li = document.createElement('li');
+    const num = document.createElement('div'); num.className = 'number'; num.textContent = i+1;
+    const sparkle = document.createElement('span'); sparkle.className = 'sparkle';
+    sparkle.textContent = '✦ ✧'; sparkle.setAttribute('aria-hidden','true');
+    li.append(num,makeCaption(small,main,extra),sparkle,makeMedal(main+' '+(extra||''))); list.appendChild(li);
+  });
+  grid.appendChild(list);
+}
+// Medal shows the placing (1st, 2nd...) or a star when there is no placing
+function makeMedal(text){
+  const words = {first:'1st',second:'2nd',third:'3rd'};
+  const found = text.match(/\b(\d+(?:st|nd|rd|th)|first|second|third)\b/i);
+  const medal = document.createElement('div'); medal.className = 'medal'; medal.setAttribute('aria-hidden','true');
+  const face = document.createElement('b');
+  face.textContent = found ? (words[found[1].toLowerCase()] || found[1]) : '★';
+  medal.appendChild(face);
+  return medal;
+}
+function makeCaption(small,main,extra){
+  const cap = document.createElement('div'); cap.className = 'caption';
+  [['small',small],['strong',main],['span',extra]].forEach(([tag,text])=>{
+    if(!text) return;
+    const el = document.createElement(tag); el.textContent = text; cap.appendChild(el);
+  });
+  return cap;
+}
+function button(text,action,active){
+  const b = document.createElement('button');
+  b.className = 'btn'+(active?' active':''); b.textContent = text; b.onclick = action;
+  return b;
+}
+
+let tab = 'schools', level = 'All', achPage = 0, famPage = 0, famTab = 'Family';
+
+function drawAchievements(){
+  const section = ACHIEVEMENTS[tab];
+  document.getElementById('achTitle').textContent = section.title;
+  const tabs = document.getElementById('tabs'); tabs.innerHTML = '';
+  Object.entries(ACHIEVEMENTS).forEach(([key,s])=>{
+    tabs.appendChild(button(s.tab,()=>{ tab=key; level=Object.keys(s.levels)[0]; achPage=0; drawAchievements(); },key===tab));
+  });
+  const levels = document.getElementById('levels'); levels.innerHTML = '';
+  const names = Object.keys(section.levels);
+  levels.style.display = names.length>1 ? 'flex' : 'none';
+  names.forEach(n=>levels.appendChild(button(n,()=>{ level=n; achPage=0; drawAchievements(); },n===level)));
+  const grid = document.getElementById('achGrid'), pager = document.getElementById('achPager');
+  if(level==='Elementary') drawList(grid,pager,section.levels[level]);   // numbered list, no photos
+  else achPage = drawGrid(grid,pager,section.levels[level],achPage,p=>{ achPage=p; drawAchievements(); });
+}
+function drawFamily(){
+  const famTabs = document.getElementById('famTabs'); famTabs.innerHTML = '';
+  ['Family','Friends'].forEach(n=>famTabs.appendChild(
+    button(n,()=>{ famTab=n; famPage=0; drawFamily(); },n===famTab)));
+  const people = FAMILY.filter(([id])=>id.startsWith('f-friends') === (famTab==='Friends'));
+  famPage = drawGrid(document.getElementById('famGrid'),document.getElementById('famPager'),
+    people,famPage,p=>{ famPage=p; drawFamily(); });
+}
+
+/* ---------- PAGE BUTTONS ---------- */
+let pageTimer;
+function go(id){
+  const current = document.querySelector('.page.show');
+  clearTimeout(pageTimer);
+  if(current.id===id){ current.classList.remove('leaving'); return; }
+  const swap = ()=>{
+    document.querySelectorAll('.page').forEach(p=>{
+      p.classList.remove('leaving');
+      p.classList.toggle('show',p.id===id);
+    });
+    document.querySelectorAll('#menu .btn').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+    document.body.classList.toggle('on-home',id==='home');
+    if(id==='achievements') drawAchievements();
+    if(id==='family') drawFamily();
+  };
+  current.classList.add('leaving');          // fade the old page out first
+  pageTimer = setTimeout(swap, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 280);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick = ()=>go(b.dataset.go));
+
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick = ()=>{
+  document.querySelector('.personal-body').classList.toggle('show-details',b.dataset.view==='details');
+  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
+});
+
+/* ---------- LIGHT / DARK MODE ---------- */
+const themeBtn = document.getElementById('themeBtn');
+function setDark(on){
+  document.body.classList.toggle('dark',on);
+  themeBtn.textContent = on ? '☀\uFE0E Light Mode' : '☾ Dark Mode';
+  themeBtn.setAttribute('aria-pressed',on);
+}
+themeBtn.onclick = ()=>{
+  const on = !document.body.classList.contains('dark');
+  setDark(on);
+  try{ localStorage.setItem('yleesha-theme',on?'dark':'light'); }catch(e){}
+};
+try{ setDark(localStorage.getItem('yleesha-theme')==='dark'); }catch(e){}
+
+/* ---------- COLOR THEMES ---------- */
+// Change this to pick the color visitors see first: teal, peach, pink, lavender, blue, sage or olive
+const DEFAULT_THEME = 'teal';
+// name: [label, hue, color strength, soft?, button color]
+const THEMES = {
+  teal:    ['Teal',        178, 1,    false, '#2f7270'],
+  peach:   ['Peach',        20, 1.45, true,  '#f4b597'],
+  pink:    ['Blush Pink',  345, 1.25, true,  '#efb2c1'],
+  lavender:['Lavender',    268, 1.1,  true,  '#c3b0e3'],
+  blue:    ['Baby Blue',   211, 1.2,  true,  '#a9c9ec'],
+  sage:    ['Soft Sage',   110, .75,  true,  '#b7d1ae'],
+  olive:   ['Olive Green',  72, 1,    false, '#5f6d28']
+};
+const styleTag = document.querySelector('style');
+const BASE_CSS = styleTag.textContent;
+// Repaints every teal shade in the design with the chosen color
+function recolor(css,hue,strength){
+  const shift = (r,g,b)=>{
+    r/=255; g/=255; b/=255;
+    const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max-min, l = (max+min)/2;
+    if(!d) return null;
+    let h = max===r ? ((g-b)/d+6)%6 : max===g ? (b-r)/d+2 : (r-g)/d+4;
+    h *= 60;
+    if(h<140 || h>215) return null;
+    const sat = Math.min(.95, d/(1-Math.abs(2*l-1))*strength);
+    const a = sat*Math.min(l,1-l);
+    return [0,8,4].map(n=>{ const k=(n+hue/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))); });
+  };
+  return css
+    .replace(/#([0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi,(all,x)=>{
+      if(x.length===3) x = x.replace(/./g,'$&$&');
+      const c = shift(...[0,2,4].map(i=>parseInt(x.substr(i,2),16)));
+      return c ? '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('') : all;
+    })
+    .replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g,(all,r,g,b)=>{
+      const c = shift(+r,+g,+b);
+      return c ? `rgba(${c.join(',')},` : all;
+    });
+}
+const swatches = document.getElementById('swatches');
+function setTheme(name){
+  if(!THEMES[name]) name = 'teal';
+  const [,hue,strength,soft] = THEMES[name];
+  styleTag.textContent = name==='teal' ? BASE_CSS : recolor(BASE_CSS,hue,strength);
+  document.body.classList.toggle('soft',soft);
+  document.getElementById('colorDot').style.background = THEMES[name][4];
+  swatches.querySelectorAll('.swatch').forEach(b=>{
+    b.classList.toggle('active',b.dataset.color===name);
+    b.setAttribute('aria-pressed',b.dataset.color===name);
+  });
+}
+Object.entries(THEMES).forEach(([name,[label,,,,color]])=>{
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.type = 'button'; b.dataset.color = name;
+  const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = color;
+  b.append(dot,label);
+  b.onclick = ()=>{ setTheme(name); showColors(false); try{ localStorage.setItem('yleesha-color',name); }catch(e){} };
+  swatches.appendChild(b);
+});
+// the Colors button opens and closes the menu
+const colorBtn = document.getElementById('colorBtn');
+function showColors(open){
+  swatches.hidden = !open;
+  colorBtn.setAttribute('aria-expanded',open);
+}
+colorBtn.onclick = ()=>showColors(swatches.hidden);
+addEventListener('click',e=>{ if(!e.target.closest('#colorBtn,#swatches')) showColors(false); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') showColors(false); });
+let savedColor = null;
+try{ savedColor = localStorage.getItem('yleesha-color'); }catch(e){}
+setTheme(savedColor || DEFAULT_THEME);
+
+/* ---------- EDIT / PREVIEW ---------- */
+const modeBtn = document.getElementById('modeBtn');
+function setEditing(on){
+  document.body.classList.toggle('editing',on);
+  modeBtn.textContent = on ? 'Preview' : 'Edit';
+}
+modeBtn.onclick = ()=>setEditing(!document.body.classList.contains('editing'));
+
+document.getElementById('saveBtn').onclick = ()=>{
+  const copy = {stamp:String(Date.now()), photos:data.photos, fields:data.fields, finished:true};
+  const json = JSON.stringify(copy).replace(/</g,'\\u003c');
+  const html = SOURCE.replace(/(<script type="application\/json" id="saved-data">)[\s\S]*?(<\/script>)/,
+    (m,start,end)=>start+json+end);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download = 'Yleesha-Website-Final.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+
+let resizeTimer;
+addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{ drawAchievements(); drawFamily(); },150);
+});
+
+/* ---------- MOVING BACKGROUND: soft light and drifting circles ---------- */
+(function background(){
+  const sky = document.getElementById('dream');
+  const random = (min,max)=>min+Math.random()*(max-min);
+  const flower = '<svg viewBox="-50 -50 100 100">'
+    + [0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0 0C-24-12-25-44-7-46Q0-40 7-46C25-44 24-12 0 0Z" fill="#fff"/>`).join('')
+    + '<circle r="8" fill="#a5d7d6"/></svg>';
+  // light veils, rays and glowing orbs
+  sky.insertAdjacentHTML('beforeend',[1,2,3,4].map(n=>`<div class="veil v${n}"></div>`).join('')+'<div class="rays"></div>');
+  for(let i=0;i<18;i++){
+    const orb = document.createElement('span'); orb.className = 'orb';
+    const size = random(14,70); orb.style.width = orb.style.height = size+'px';
+    orb.style.left = random(0,96)+'%'; orb.style.top = random(3,92)+'%';
+    orb.style.animationDuration = random(4,10)+'s'; orb.style.animationDelay = -random(0,8)+'s';
+    sky.appendChild(orb);
+  }
+  // large soft circles that drift slowly across the background
+  for(let i=0;i<14;i++){
+    const circle = document.createElement('span'); circle.className = i%3 ? 'halo' : 'halo ring';
+    const size = random(70,260); circle.style.width = circle.style.height = size+'px';
+    circle.style.left = (i*7.3+random(-6,6))+'%'; circle.style.top = random(-5,85)+'%';
+    circle.style.setProperty('--x',random(-18,18)+'vw');
+    circle.style.setProperty('--y',random(-30,30)+'vh');
+    circle.style.animationDuration = random(9,18)+'s'; circle.style.animationDelay = -random(0,18)+'s';
+    sky.appendChild(circle);
+  }
+})();
+
+(async function start(){
+  await openStore();
+  await recall();
+  document.getElementById('heroPhoto').appendChild(makeSlot('hero','My photo'));
+  document.getElementById('personalPhoto').appendChild(makeSlot('personal','My photo'));
+    setEditing(false);
+  document.querySelector('.tools').remove();
+  drawAchievements();
+  drawFamily();
+})();
+</script>
+</body>
+</html>
+
 
